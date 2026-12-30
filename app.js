@@ -7,12 +7,12 @@ const rnd=i=>{const x=Math.sin(i*91.7)*43758.5;return x-Math.floor(x)};
 
 function init3D(){
  const T=THREE, W=480, H=560, r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
- r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.setSize(W,H,false);
+ const lite=(navigator.deviceMemory||8)<=3;r.setPixelRatio(lite?1.5:Math.min(2.5,Math.max(2,devicePixelRatio)));r.setSize(W,H,false);
  r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
  $('stage').append(r.domElement);
  const scene=new T.Scene(), cam=new T.PerspectiveCamera(32,W/H,.1,50);cam.position.set(0,2.3,9.4);cam.lookAt(0,.08,0);
  scene.add(new T.HemisphereLight(0xfff4e8,0x8a6a5a,.65));
- const sun=new T.DirectionalLight(0xfff0dc,1.05);sun.position.set(-3,5,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;scene.add(sun);
+ const sun=new T.DirectionalLight(0xfff0dc,1.05);sun.position.set(-3,5,4);sun.castShadow=true;sun.shadow.mapSize.set(lite?1024:2048,lite?1024:2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;scene.add(sun);
  const rim=new T.DirectionalLight(0xffd6e4,.45);rim.position.set(4,2,-3);scene.add(rim);
  const g=new T.Group();scene.add(g);window.G=g;let cur=null;
  const col=c=>new T.Color(c).convertSRGBToLinear();
@@ -35,9 +35,9 @@ function init3D(){
   const R=.7*Math.pow(1-t,.85), ridge=.84+.26*Math.pow(Math.abs(Math.cos(4*a+th*.45)),.55);
   const w=(.45*(1-t*.62)*end+.004)*ridge*s, o=R+w*Math.cos(a), curl=Math.pow(t,9)*.22;
   return new T.Vector3(o*Math.cos(th)+curl,.2+t*1.85+w*Math.sin(a)*.82,o*Math.sin(th))}
- function surf(f,U,V){const p=[],ix=[];for(let i=0;i<=U;i++)for(let j=0;j<=V;j++){const v=f(i/U,j/V);p.push(v.x,v.y,v.z)}
+ function surf(f,U,V){const p=[],ix=[],uv=[];for(let i=0;i<=U;i++)for(let j=0;j<=V;j++){const v=f(i/U,j/V);p.push(v.x,v.y,v.z);uv.push(i/U*12,j/V)}
   for(let i=0;i<U;i++)for(let j=0;j<V;j++){const a=i*(V+1)+j,b=a+V+1;ix.push(a,a+1,b,b,a+1,b+1)}
-  const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setIndex(ix);q.computeVertexNormals();return q}
+  const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setIndex(ix);q.setAttribute('uv',new T.Float32BufferAttribute(uv,2));q.computeVertexNormals();return q}
  const add=(geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.userData.k=cur;o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=!geo.attributes.color;g.add(o);return o};
  function tex(bump){const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');
   x.fillStyle=bump?'#333':'#a9641f';x.fillRect(0,0,1024,512);const s=64;
@@ -53,22 +53,26 @@ function init3D(){
   if(S.vessel!='cup'){const w=()=>new T.MeshStandardMaterial({color:col(S.vessel=='choco'?'#8a5a44':'#ffffff'),map,bumpMap,bumpScale:.05,roughness:.62,side:T.DoubleSide});
    lathe([[.02,-2.5],[.09,-2.4],[.98,.05]],w());lathe([[.93,-.14],[1.04,-.1],[1.09,.2],[1.02,.22]],w());ring(1.05,.035,.21,mat('#c8843a',.6))}
   else{const c=MENU.vessel.cup.c;lathe([[0,-1.35],[.82,-1.35],[1.18,.15]],mat(c,.55));ring(1.19,.055,.16,mat('#fffaf2',.4));lathe([[.93,-.85],[1.05,-.35]],mat('#fffaf2',.6)).scale.set(1.006,1,1.006)}
-  const f=MENU.flavour[S.flavour], fm=new T.MeshPhysicalMaterial({emissive:col(f.c),emissiveIntensity:.07,vertexColors:true,roughness:.4,clearcoat:.3,clearcoatRoughness:.5,side:T.DoubleSide,envMapIntensity:.6});
+  if(!window.grain){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');for(let i=0;i<9000;i++){const v=90+rnd(i)*120|0;x.fillStyle=`rgb(${v},${v},${v})`;x.beginPath();x.arc(rnd(i+1)*256,rnd(i+2)*256,1+rnd(i+3)*1.6,0,7);x.fill()}window.grain=new T.CanvasTexture(c);grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.repeat.set(2,2)}
+  const f=MENU.flavour[S.flavour], fm=new T.MeshPhysicalMaterial({emissive:col(f.c),emissiveIntensity:.07,vertexColors:true,roughness:.55,clearcoat:.14,clearcoatRoughness:.45,bumpMap:grain,bumpScale:.012,side:T.DoubleSide,envMapIntensity:.6});
   const nb=S.style=='three'?3:S.style=='two'?2:0, balls=[[.55,.93],[1.62,.77],[2.52,.62]].slice(0,nb), last=balls[nb-1];
   g.scale.setScalar(nb==3?.87:1);g.position.y=nb==3?-.2:0;
   if(nb){balls.forEach(([y,rad],i)=>add(paint(ball(rad,i*3),f),fm,0,y));
    if(S.sauce!='none'){const m=gloss(MENU.sauce[S.sauce].c),[y,rad]=last;
     add(surf((u,v)=>{const th=v*Math.PI*2,edge=.85+.2*Math.sin(th*5)+.45*Math.pow(Math.abs(Math.sin(th*3.5)),12),ph=.01+u*edge,R=rad*1.085+.012*Math.sin(u*Math.PI);
      return new T.Vector3(R*Math.sin(ph)*Math.cos(th),y+R*Math.cos(ph),R*Math.sin(ph)*Math.sin(th))},40,160),m)}}
-  else{add(paint(surf((u,v)=>P(u,v*Math.PI*2),340,96),f),fm).name='rope';add(paint(new T.ConeGeometry(.72,1.6,48,24),f),fm,0,.85).name='core';
+  else{add(paint(surf((u,v)=>P(u,v*Math.PI*2),lite?340:520,lite?96:144),f),fm).name='rope';
+  {const q=g.children[g.children.length-1].geometry,c=q.attributes.color,u=q.attributes.uv;for(let i=0;i<c.count;i++){const t=u.getX(i)/12,an=u.getY(i)*Math.PI*2,ridge=Math.pow(Math.abs(Math.cos(4*an+t*Math.PI*7.4*.45)),.55),ao=(.74+.26*ridge)*(1-.22*Math.max(0,-Math.sin(an)));c.setXYZ(i,c.getX(i)*ao,c.getY(i)*ao,c.getZ(i)*ao)}}add(paint(new T.ConeGeometry(.72,1.6,48,24),f),fm,0,.85).name='core';
   if(S.sauce!='none'){const m=()=>gloss(MENU.sauce[S.sauce].c);
    add(surf((u,v)=>{const t=.45+u*.55,low=.35-.65*Math.pow(Math.abs(Math.sin(t*31)),6);return P(t,low+v*(2.3-low),1.035)},220,20),m()).name='sauce';
    for(let i=0;i<7;i++){const t=.45+i*.07,pts=[.5,.1,-.25,-.55].map(a=>P(t,a,1.04));
     add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),14,.035,8),m());const e=pts[3];add(new T.SphereGeometry(.052,12,10),m(),e.x,e.y,e.z).scale.y=1.35}}}
   const spot=(t,a,s)=>{if(!nb)return P(t,a,s);const [y,rad]=last,th=t*47+a*3,ph=.15+t*.95,R=rad*(s+.04);return new T.Vector3(R*Math.sin(ph)*Math.cos(th),y+R*Math.cos(ph),R*Math.sin(ph)*Math.sin(th))};
-  // melting drips running down the cone
-  if(S.vessel!='cup')[.3,1.5,2.4,3.7,4.6,5.6].forEach((th,i)=>{const len=.2+rnd(i+9)*.5,at=(r,y)=>new T.Vector3(r*Math.cos(th),y,r*Math.sin(th)),end=at(1.01-(.05+len)*.36,-len),m=mat(f.c,.3);
-   add(new T.TubeGeometry(new T.CatmullRomCurve3([at(.9,.36),at(1.1,.23),at(1.05,.02),end]),20,.05,10),m).name='drip';add(new T.SphereGeometry(.072,14,12),m,end.x,end.y,end.z).scale.y=1.4});
+  // melted collar hugging the cone, with rounded drips
+  if(S.vessel!='cup'){const L=[[.4,.34],[1.25,.62],[2.3,.22],[3.5,.48],[4.5,.3],[5.55,.55]];
+   add(surf((u,v)=>{const th=u*Math.PI*2;let len=.03+.035*Math.sin(th*5);L.forEach(([p,l])=>{const d=Math.atan2(Math.sin(th-p),Math.cos(th-p));len+=l*Math.exp(-Math.pow(d/.14,4))});
+    const y=.34-(.34+len)*v, cone=y>.2?1.09-(y-.2)*1.3:y>.05?1.09:.98-(.05-y)*.363, lip=Math.max(0,Math.min(1,(y+.08)/.2)), R=v==0?.85:cone+.028+.055*Math.sin(Math.PI*Math.min(1,v*1.02))*(1-.25*lip)+(v==1?-.01:0);
+    return new T.Vector3(R*Math.cos(th),y,R*Math.sin(th))},260,40),new T.MeshPhysicalMaterial({color:col(f.c),emissive:col(f.c),emissiveIntensity:.07,roughness:.45,clearcoat:.3,side:T.DoubleSide})).name='drip'}
   S.topping.forEach((k,n)=>{cur=k;const c=MENU.topping[k].c;
    if(k=='cherry'){const top=nb?new T.Vector3(.08,last[0]+last[1]*1.04,0):P(1,0);add(new T.SphereGeometry(.2,32,24),gloss(c),top.x-.08,top.y+.1,0).scale.y=.92;
     add(new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(top.x-.08,top.y+.26,0),new T.Vector3(top.x-.05,top.y+.55,0),new T.Vector3(top.x+.22,top.y+.62,0)),16,.014,6),mat('#4c6b22',.6));return}
