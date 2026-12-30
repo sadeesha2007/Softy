@@ -54,3 +54,13 @@ li{background:#2b1711;color:#fff3d6}input{background:#1c0e0a;color:#fff3d6}foote
 #drawer{position:fixed;top:0;bottom:0;right:0;width:min(92%,380px);background:#2b1711;padding:20px;overflow:auto;z-index:15;transform:translateX(105%);visibility:hidden;transition:.35s}#drawer.open{transform:none;visibility:visible}#drawer li{background:#1c0e0a}
 #splash{position:fixed;inset:0;background:#f9a21b;display:grid;place-items:center;z-index:20;animation:up .5s 1s forwards}#splash img{width:min(70%,460px)}@keyframes up{to{transform:translateY(-100%)}}
 .links a:first-child{padding:10px 14px}
+
+#arena{position:relative;height:360px;overflow:hidden;border-radius:36px;border:4px solid #43180f;background:linear-gradient(#8fd8f2,#fff3d6);display:grid;place-items:center}
+.drop{position:absolute;top:-70px;width:64px;height:64px;font-size:46px;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+h1 span{display:inline-block;animation:hop 2.4s ease-in-out infinite}@keyframes hop{0%,30%,100%{transform:none}15%{transform:translateY(-14px) rotate(-6deg)}}
+.art{transition:transform .2s}.card{transition:transform .25s}.card:hover{transform:translateY(-10px) rotate(-3deg) scale(1.05)}.card:hover span{animation:spin 1s linear}
+section.band,#game{position:relative}#game::before,section.band::before{content:"";position:absolute;left:0;right:0;top:-1px;height:22px;background:radial-gradient(circle at 20px 0,#ff5d8f 20px,transparent 21px) 0 0/40px 22px repeat-x}
+.btn,#spin,#order{animation:glow 2.2s infinite}@keyframes glow{50%{box-shadow:0 0 0 9px #ff5d8f33}}
+.float{position:fixed;bottom:-60px;font-size:34px;z-index:1;pointer-events:none}
+@media(prefers-reduced-motion:reduce){h1 span,.btn,#spin,#order{animation:none}}
+html,body{overflow-x:clip}

@@ -14,7 +14,7 @@ function init3D(){
  scene.add(new T.HemisphereLight(0xfff4e8,0x8a6a5a,.65));
  const sun=new T.DirectionalLight(0xfff0dc,1.05);sun.position.set(-3,5,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;scene.add(sun);
  const rim=new T.DirectionalLight(0xffd6e4,.45);rim.position.set(4,2,-3);scene.add(rim);
- const g=new T.Group();scene.add(g);
+ const g=new T.Group();scene.add(g);window.G=g;let cur=null;
  const col=c=>new T.Color(c).convertSRGBToLinear();
  const env=new T.Scene();env.background=new T.Color(0x8a6f60);
  [[0,6,2,0xffffff],[-6,1,3,0xfff0d0],[6,2,-2,0xffc0d4]].forEach(([x,y,z,c])=>{const m=new T.Mesh(new T.SphereGeometry(2,16,12),new T.MeshBasicMaterial({color:c}));m.position.set(x,y,z);env.add(m)});
@@ -38,7 +38,7 @@ function init3D(){
  function surf(f,U,V){const p=[],ix=[];for(let i=0;i<=U;i++)for(let j=0;j<=V;j++){const v=f(i/U,j/V);p.push(v.x,v.y,v.z)}
   for(let i=0;i<U;i++)for(let j=0;j<V;j++){const a=i*(V+1)+j,b=a+V+1;ix.push(a,a+1,b,b,a+1,b+1)}
   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setIndex(ix);q.computeVertexNormals();return q}
- const add=(geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+ const add=(geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.userData.k=cur;o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=!geo.attributes.color;g.add(o);return o};
  function tex(bump){const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');
   x.fillStyle=bump?'#333':'#a9641f';x.fillRect(0,0,1024,512);const s=64;
   for(let i=0;i<=16;i++)for(let j=0;j<=16;j++){const cx=i*s+(j%2)*32,cy=j*32;const gr=x.createRadialGradient(cx,cy,2,cx,cy,30);
@@ -49,24 +49,27 @@ function init3D(){
  const map=tex(false), bumpMap=tex(true);
  const lathe=(pts,m)=>add(new T.LatheGeometry(pts.map(p=>new T.Vector2(...p)),64),m);
  const ring=(rad,tube,y,m)=>{add(new T.TorusGeometry(rad,tube,12,64),m,0,y).rotation.x=Math.PI/2};
- draw=()=>{g.children.slice().forEach(o=>{g.remove(o);o.geometry.dispose();o.material.dispose()});
+ draw=()=>{cur=null;g.children.slice().forEach(o=>{g.remove(o);o.geometry.dispose();o.material.dispose()});
   if(S.vessel!='cup'){const w=()=>new T.MeshStandardMaterial({color:col(S.vessel=='choco'?'#8a5a44':'#ffffff'),map,bumpMap,bumpScale:.05,roughness:.62,side:T.DoubleSide});
    lathe([[.02,-2.5],[.09,-2.4],[.98,.05]],w());lathe([[.93,-.14],[1.04,-.1],[1.09,.2],[1.02,.22]],w());ring(1.05,.035,.21,mat('#c8843a',.6))}
   else{const c=MENU.vessel.cup.c;lathe([[0,-1.35],[.82,-1.35],[1.18,.15]],mat(c,.55));ring(1.19,.055,.16,mat('#fffaf2',.4));lathe([[.93,-.85],[1.05,-.35]],mat('#fffaf2',.6)).scale.set(1.006,1,1.006)}
-  const f=MENU.flavour[S.flavour], fm=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.4,clearcoat:.3,clearcoatRoughness:.5,side:T.DoubleSide,envMapIntensity:.6});
+  const f=MENU.flavour[S.flavour], fm=new T.MeshPhysicalMaterial({emissive:col(f.c),emissiveIntensity:.07,vertexColors:true,roughness:.4,clearcoat:.3,clearcoatRoughness:.5,side:T.DoubleSide,envMapIntensity:.6});
   const nb=S.style=='three'?3:S.style=='two'?2:0, balls=[[.55,.93],[1.62,.77],[2.52,.62]].slice(0,nb), last=balls[nb-1];
   g.scale.setScalar(nb==3?.87:1);g.position.y=nb==3?-.2:0;
   if(nb){balls.forEach(([y,rad],i)=>add(paint(ball(rad,i*3),f),fm,0,y));
    if(S.sauce!='none'){const m=gloss(MENU.sauce[S.sauce].c),[y,rad]=last;
     add(surf((u,v)=>{const th=v*Math.PI*2,edge=.85+.2*Math.sin(th*5)+.45*Math.pow(Math.abs(Math.sin(th*3.5)),12),ph=.01+u*edge,R=rad*1.085+.012*Math.sin(u*Math.PI);
      return new T.Vector3(R*Math.sin(ph)*Math.cos(th),y+R*Math.cos(ph),R*Math.sin(ph)*Math.sin(th))},40,160),m)}}
-  else{add(paint(surf((u,v)=>P(u,v*Math.PI*2),340,96),f),fm);add(paint(new T.ConeGeometry(.72,1.6,48,24),f),fm,0,.85);
+  else{add(paint(surf((u,v)=>P(u,v*Math.PI*2),340,96),f),fm).name='rope';add(paint(new T.ConeGeometry(.72,1.6,48,24),f),fm,0,.85).name='core';
   if(S.sauce!='none'){const m=()=>gloss(MENU.sauce[S.sauce].c);
-   add(surf((u,v)=>{const t=.45+u*.55,low=.35-.65*Math.pow(Math.abs(Math.sin(t*31)),6);return P(t,low+v*(2.3-low),1.035)},220,20),m());
+   add(surf((u,v)=>{const t=.45+u*.55,low=.35-.65*Math.pow(Math.abs(Math.sin(t*31)),6);return P(t,low+v*(2.3-low),1.035)},220,20),m()).name='sauce';
    for(let i=0;i<7;i++){const t=.45+i*.07,pts=[.5,.1,-.25,-.55].map(a=>P(t,a,1.04));
     add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),14,.035,8),m());const e=pts[3];add(new T.SphereGeometry(.052,12,10),m(),e.x,e.y,e.z).scale.y=1.35}}}
   const spot=(t,a,s)=>{if(!nb)return P(t,a,s);const [y,rad]=last,th=t*47+a*3,ph=.15+t*.95,R=rad*(s+.04);return new T.Vector3(R*Math.sin(ph)*Math.cos(th),y+R*Math.cos(ph),R*Math.sin(ph)*Math.sin(th))};
-  S.topping.forEach((k,n)=>{const c=MENU.topping[k].c;
+  // melting drips running down the cone
+  if(S.vessel!='cup')[.3,1.5,2.4,3.7,4.6,5.6].forEach((th,i)=>{const len=.2+rnd(i+9)*.5,at=(r,y)=>new T.Vector3(r*Math.cos(th),y,r*Math.sin(th)),end=at(1.01-(.05+len)*.36,-len),m=mat(f.c,.3);
+   add(new T.TubeGeometry(new T.CatmullRomCurve3([at(.9,.36),at(1.1,.23),at(1.05,.02),end]),20,.05,10),m).name='drip';add(new T.SphereGeometry(.072,14,12),m,end.x,end.y,end.z).scale.y=1.4});
+  S.topping.forEach((k,n)=>{cur=k;const c=MENU.topping[k].c;
    if(k=='cherry'){const top=nb?new T.Vector3(.08,last[0]+last[1]*1.04,0):P(1,0);add(new T.SphereGeometry(.2,32,24),gloss(c),top.x-.08,top.y+.1,0).scale.y=.92;
     add(new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(top.x-.08,top.y+.26,0),new T.Vector3(top.x-.05,top.y+.55,0),new T.Vector3(top.x+.22,top.y+.62,0)),16,.014,6),mat('#4c6b22',.6));return}
    if(k=='wafer'){[-.32,.38].forEach(z=>{const y=nb?last[0]+last[1]*.9:1.55;add(new T.CylinderGeometry(.075,.075,1.15,20),mat(c,.6),z,y+.2,-.2).rotation.z=-z*1.1});return}
