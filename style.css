@@ -31,3 +31,26 @@ nav{background:#f9a21b;align-items:center;box-shadow:0 5px 0 #4a1f14}nav a{color
 #stage{background:radial-gradient(circle at 50% 38%,#fff,#ffd3de 55%,#ff9fba)}
 #surprise{background:#b8e6c8}footer{background:#4a1f14}
 .bit{position:fixed;width:9px;height:14px;border-radius:5px;pointer-events:none;z-index:9}
+nav img{border-radius:0;height:44px;width:auto}
+
+:root{color-scheme:dark}body{background:#1c0e0a;color:#fff3d6}
+#pg{position:fixed;top:0;left:0;right:0;height:4px;background:#ff5d8f;transform:scaleX(0);transform-origin:left;z-index:12}
+nav{background:#1c0e0aee;box-shadow:none;border-bottom:1px solid #ffffff1f;justify-content:space-between;flex-wrap:wrap;padding:8px 18px;z-index:10}
+nav a{color:#fff3d6}nav img{height:42px;width:auto}.links{display:flex}.links a{border-radius:99px;padding:10px 14px}.links a:hover{background:#ff5d8f;color:#1c0e0a}
+.btn,button{box-shadow:0 5px 0 #0006}.yel,nav a.yel{background:#f9a21b;color:#1c0e0a}em{font-style:normal;background:#1c0e0a;color:#fff;border-radius:99px;padding:0 8px}.ghost{background:none;border:2px solid #f9a21b;color:#f9a21b}
+.hero{background:radial-gradient(circle at 72% 45%,#ff5d8f40,transparent 45%),radial-gradient(circle at 15% 20%,#f9a21b26,transparent 40%);text-align:left;display:flex;flex-wrap:wrap;align-items:center;gap:30px}
+.hero>div:not(.rain){flex:1 1 320px}.hlogo{width:min(70%,300px);animation:none!important}.hero h1{-webkit-text-stroke:0;font-size:clamp(2.6rem,6vw,4.6rem)}
+.picks{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.picks a{background:#ffffff12;border:1px solid #ffffff24;border-radius:18px;padding:10px 16px;color:#fff3d6;text-decoration:none}.picks b{display:block;color:#f9a21b}
+.art{position:relative;min-height:480px;display:grid;place-items:center}.art #heroimg{width:min(100%,430px);z-index:1}
+.ring{position:absolute;width:min(100%,460px);aspect-ratio:1;border:2px dashed #f9a21b66;border-radius:50%;animation:spin 40s linear infinite}.r2{width:min(75%,340px);border-color:#ff5d8f66;animation-direction:reverse}@keyframes spin{to{transform:rotate(360deg)}}
+.orb{position:absolute;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff9,transparent 30%),var(--c);animation:bob 4s ease-in-out infinite;z-index:2}.o1{--c:#7fd6b0;top:8%;left:6%}.o2{--c:#a98bd6;bottom:12%;left:10%;animation-delay:-1s}.o3{--c:#ffb52e;top:14%;right:8%;animation-delay:-2s}
+.badge{position:absolute;right:4%;bottom:6%;width:110px;z-index:2;animation:spin 14s linear infinite;font:700 13px Fredoka,sans-serif;fill:#1c0e0a}
+.marquee{background:#f9a21b;color:#1c0e0a;transform:rotate(-1.5deg);margin:0 -12px}.m2{background:#ff5d8f;transform:rotate(1deg)}.m2 div{animation-direction:reverse}
+#stack{max-width:1040px;display:flex;flex-wrap:wrap;gap:30px;align-items:center;text-align:left}#stack>div{flex:1 1 300px}#layer{width:100%;max-width:400px;display:block;margin:auto}
+ol{padding:0;list-style-position:inside}#steps li{justify-content:flex-start;cursor:pointer;background:#ffffff0d;color:#fff3d6;border:2px solid transparent;transition:.3s}#steps li.on{border-color:#f9a21b;background:#f9a21b26;transform:translateX(12px)}
+.card,#builder{background:#2b1711;color:#fff3d6;border-color:#ffffff24;box-shadow:0 8px 0 #0007}.chip,.alt{background:#1c0e0a;color:#fff3d6;border-color:#fff3d655}.chip[aria-pressed=true]{background:#f9a21b;color:#1c0e0a}
+#surprise{background:#3a1d2a}.band{background:linear-gradient(120deg,#ff5d8f,#f9771b);border-radius:36px;color:#fff;margin-bottom:40px}.band button{background:#1c0e0a}
+li{background:#2b1711;color:#fff3d6}input{background:#1c0e0a;color:#fff3d6}footer{border-top:1px solid #ffffff1f;background:#1c0e0a}
+#drawer{position:fixed;top:0;bottom:0;right:0;width:min(92%,380px);background:#2b1711;padding:20px;overflow:auto;z-index:15;transform:translateX(105%);visibility:hidden;transition:.35s}#drawer.open{transform:none;visibility:visible}#drawer li{background:#1c0e0a}
+#splash{position:fixed;inset:0;background:#f9a21b;display:grid;place-items:center;z-index:20;animation:up .5s 1s forwards}#splash img{width:min(70%,460px)}@keyframes up{to{transform:translateY(-100%)}}
+.links a:first-child{padding:10px 14px}

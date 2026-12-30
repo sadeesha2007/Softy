@@ -25,7 +25,7 @@ function init3D(){
   geo.setAttribute('color',new T.Float32BufferAttribute(out,3));return geo}
  function ball(rad,seed){const q=new T.SphereGeometry(rad,128,96),p=q.attributes.position,v=new T.Vector3();
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();const n=Math.sin(v.x*9+seed)*Math.sin(v.y*11)*Math.sin(v.z*8+seed)*.05+Math.sin(v.x*23+v.z*19)*Math.sin(v.y*27+seed)*.022,
-   foot=Math.exp(-Math.pow((v.y+.42)*7,2))*(.11+.05*Math.sin(Math.atan2(v.z,v.x)*13+seed)),d=rad*(1+n+foot);
+   foot=Math.exp(-Math.pow((v.y+.42)*7,2))*(.17+.07*Math.sin(Math.atan2(v.z,v.x)*13+seed)),d=rad*(1+n+foot);
    v.multiplyScalar(d);if(v.y<-.55*rad)v.y=-.55*rad+(v.y+.55*rad)*.3;p.setXYZ(i,v.x,v.y,v.z)}
   q.computeVertexNormals();return q}
  const mat=(c,rough=.5,o={})=>new T.MeshStandardMaterial({color:col(c),roughness:rough,side:T.DoubleSide,...o});
@@ -54,9 +54,9 @@ function init3D(){
    lathe([[.02,-2.5],[.09,-2.4],[.98,.05]],w());lathe([[.93,-.14],[1.04,-.1],[1.09,.2],[1.02,.22]],w());ring(1.05,.035,.21,mat('#c8843a',.6))}
   else{const c=MENU.vessel.cup.c;lathe([[0,-1.35],[.82,-1.35],[1.18,.15]],mat(c,.55));ring(1.19,.055,.16,mat('#fffaf2',.4));lathe([[.93,-.85],[1.05,-.35]],mat('#fffaf2',.6)).scale.set(1.006,1,1.006)}
   const f=MENU.flavour[S.flavour], fm=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.4,clearcoat:.3,clearcoatRoughness:.5,side:T.DoubleSide,envMapIntensity:.6});
-  const n=S.style=='three'?3:S.style=='two'?2:0, balls=[[.55,.94],[1.5,.8],[2.3,.68]].slice(0,n), last=balls[n-1];
-  g.scale.setScalar(n==3?.87:1);g.position.y=n==3?-.2:0;
-  if(n){balls.forEach(([y,rad],i)=>add(paint(ball(rad,i*3),f),fm,0,y));
+  const nb=S.style=='three'?3:S.style=='two'?2:0, balls=[[.55,.93],[1.62,.77],[2.52,.62]].slice(0,nb), last=balls[nb-1];
+  g.scale.setScalar(nb==3?.87:1);g.position.y=nb==3?-.2:0;
+  if(nb){balls.forEach(([y,rad],i)=>add(paint(ball(rad,i*3),f),fm,0,y));
    if(S.sauce!='none'){const m=gloss(MENU.sauce[S.sauce].c),[y,rad]=last;
     add(surf((u,v)=>{const th=v*Math.PI*2,edge=.85+.2*Math.sin(th*5)+.45*Math.pow(Math.abs(Math.sin(th*3.5)),12),ph=.01+u*edge,R=rad*1.085+.012*Math.sin(u*Math.PI);
      return new T.Vector3(R*Math.sin(ph)*Math.cos(th),y+R*Math.cos(ph),R*Math.sin(ph)*Math.sin(th))},40,160),m)}}
@@ -65,11 +65,11 @@ function init3D(){
    add(surf((u,v)=>{const t=.45+u*.55,low=.35-.65*Math.pow(Math.abs(Math.sin(t*31)),6);return P(t,low+v*(2.3-low),1.035)},220,20),m());
    for(let i=0;i<7;i++){const t=.45+i*.07,pts=[.5,.1,-.25,-.55].map(a=>P(t,a,1.04));
     add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),14,.035,8),m());const e=pts[3];add(new T.SphereGeometry(.052,12,10),m(),e.x,e.y,e.z).scale.y=1.35}}}
-  const spot=(t,a,s)=>{if(!n)return P(t,a,s);const [y,rad]=last,th=t*47+a*3,ph=.15+t*.95,R=rad*(s+.04);return new T.Vector3(R*Math.sin(ph)*Math.cos(th),y+R*Math.cos(ph),R*Math.sin(ph)*Math.sin(th))};
+  const spot=(t,a,s)=>{if(!nb)return P(t,a,s);const [y,rad]=last,th=t*47+a*3,ph=.15+t*.95,R=rad*(s+.04);return new T.Vector3(R*Math.sin(ph)*Math.cos(th),y+R*Math.cos(ph),R*Math.sin(ph)*Math.sin(th))};
   S.topping.forEach((k,n)=>{const c=MENU.topping[k].c;
-   if(k=='cherry'){const top=n?new T.Vector3(.08,last[0]+last[1]*1.04,0):P(1,0);add(new T.SphereGeometry(.2,32,24),gloss(c),top.x-.08,top.y+.1,0).scale.y=.92;
+   if(k=='cherry'){const top=nb?new T.Vector3(.08,last[0]+last[1]*1.04,0):P(1,0);add(new T.SphereGeometry(.2,32,24),gloss(c),top.x-.08,top.y+.1,0).scale.y=.92;
     add(new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(top.x-.08,top.y+.26,0),new T.Vector3(top.x-.05,top.y+.55,0),new T.Vector3(top.x+.22,top.y+.62,0)),16,.014,6),mat('#4c6b22',.6));return}
-   if(k=='wafer'){[-.32,.38].forEach(z=>{const y=n?last[0]+last[1]*.9:1.55;add(new T.CylinderGeometry(.075,.075,1.15,20),mat(c,.6),z,y+.2,-.2).rotation.z=-z*1.1});return}
+   if(k=='wafer'){[-.32,.38].forEach(z=>{const y=nb?last[0]+last[1]*.9:1.55;add(new T.CylinderGeometry(.075,.075,1.15,20),mat(c,.6),z,y+.2,-.2).rotation.z=-z*1.1});return}
    const geo={oreo:()=>new T.DodecahedronGeometry(.075),gummy:()=>new T.SphereGeometry(.085,14,10),blueberry:()=>new T.SphereGeometry(.09,16,12),pista:()=>new T.DodecahedronGeometry(.055),coconut:()=>new T.BoxGeometry(.13,.012,.045),sprinkles:()=>new T.CylinderGeometry(.022,.022,.14,8),chips:()=>new T.ConeGeometry(.075,.09,10),cashew:()=>new T.TorusGeometry(.065,.038,8,10,3.6),berries:()=>new T.CylinderGeometry(.11,.11,.05,3,1),mallow:()=>new T.CylinderGeometry(.08,.08,.11,16)}[k];
    const count=k=='sprinkles'?80:['berries','mallow','gummy','blueberry'].includes(k)?15:32;
    for(let i=0;i<count;i++){const s=i+n*101,t=.04+.84*(i+rnd(s))/count,a=.55+rnd(s+1)*1.1;
@@ -80,7 +80,7 @@ function init3D(){
  const mine=S;S={vessel:'cone',style:'swirl',flavour:'strawberry',sauce:'choc',topping:['sprinkles','cherry']};draw();$('heroimg').src=r.domElement.toDataURL();S=mine;
  let x=null;const st=r.domElement,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const build=draw;let t0=0;draw=()=>{build();t0=performance.now()};
- if(!calm)(function loop(now){const k=Math.min(1,(now-t0)/600),base=S.style=='three'?.87:1;g.scale.setScalar(base*(1-.18*Math.pow(1-k,2)*Math.cos(k*9)));if(x===null)g.rotation.y+=.004;r.render(scene,cam);requestAnimationFrame(loop)})(0);st.onpointerdown=e=>{x=e.clientX;st.setPointerCapture(e.pointerId)};st.onpointerup=st.onpointercancel=()=>x=null;
+ if(!calm)(function loop(now){const k=Math.min(1,(now-t0)/600),base=S.style=='three'?.72:1;g.scale.setScalar(base*(1-.18*Math.pow(1-k,2)*Math.cos(k*9)));if(x===null)g.rotation.y+=.004;r.render(scene,cam);requestAnimationFrame(loop)})(0);st.onpointerdown=e=>{x=e.clientX;st.setPointerCapture(e.pointerId)};st.onpointerup=st.onpointercancel=()=>x=null;
  st.onpointermove=e=>{if(x===null)return;g.rotation.y+=(e.clientX-x)*.012;x=e.clientX;r.render(scene,cam)};
 }
 // 2D drawing: used if 3D fails
@@ -112,5 +112,5 @@ function shop(){$('orders').replaceChildren(...orders.map(o=>{const li=document.
  STEPS.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.className='chip';b.setAttribute('aria-pressed',o.step==i);b.onclick=()=>{o.step=i;shop()};li.append(b)});return li}))}
 $('order').onclick=()=>{const o={code:'SC-'+ ++seq,name:title(),total:price(),step:0,detail:[MENU.vessel[S.vessel].n,MENU.style[S.style].n,MENU.flavour[S.flavour].n,'sauce: '+MENU.sauce[S.sauce].n,...S.topping.map(k=>MENU.topping[k].n)].join(', ')};
  orders.unshift(o);party(innerWidth/2,innerHeight/2,120);$('code').textContent='Your pickup code is '+o.code;shop()};
-try{if(!window.THREE)throw 0;init3D()}catch(e){const c=document.createElement('canvas');c.width=360;c.height=390;$('stage').replaceChildren(c);draw=()=>draw2D(c);$('hint').textContent='3D could not start here, so this is a simple drawing.';$('heroimg').remove()}
+try{if(!window.THREE)throw 0;init3D()}catch(e){console.error(e);const c=document.createElement('canvas');c.width=360;c.height=390;$('stage').replaceChildren(c);draw=()=>draw2D(c);$('hint').textContent='3D could not start here, so this is a simple drawing.';$('heroimg').remove()}
 render();

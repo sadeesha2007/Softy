@@ -3,15 +3,21 @@
 <meta name="description" content="Build your own soft serve in Colombo: pick a cone or cup, flavour, sauce and toppings, and see it in 3D.">
 <meta name="keywords" content="soft serve Colombo, ice cream shop Sri Lanka, build your own ice cream, custom sundae, dessert Colombo, ice cream near me, party dessert booking">
 <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><img src="logo.jpg" alt="Softy &amp; Co" width="60" height="60"></a><a href="index.html#builder">Build</a><a href="menu.html">Menu</a><a href="visit.html">Visit</a></nav><main>
-<header class="hero"><div class="rain" aria-hidden="true"></div><img id="heroimg" alt="Vanilla soft serve cone with chocolate sauce, sprinkles and a cherry"><div><h1>Scoop it your way</h1><p>14 flavours, swirls or stacked scoops, and all the toppings you can fit (well, five). Made in Colombo.</p><a class="btn" href="#builder">Start building</a></div></header><div class="marquee" aria-hidden="true"><div id="tape"></div></div>
+<div id="pg"></div><nav><a href="index.html"><img src="logo.png" alt="Softy &amp; Co"></a><div class="links"><a href="index.html">Home</a><a href="index.html#builder">Build</a><a href="menu.html">Menu</a><a href="visit.html">Visit</a></div><button class="btn yel" id="cart">Order <em id="count">0</em></button></nav><main>
+<div id="splash"><img src="logo.png" alt=""></div>
+<header class="hero"><div class="rain" aria-hidden="true"></div><div><img class="hlogo" src="logo.png" alt="Softy &amp; Co"><h1>Life’s short. Stack it tall.</h1><p>Soft serve and scoops in 14 flavours, built your way in Colombo.</p><a class="btn" href="#builder">Build yours</a><a class="btn ghost" href="menu.html">See the menu</a>
+<div class="picks"><a href="menu.html"><b>Cones</b>from LKR 250</a><a href="menu.html"><b>Flavours</b>from LKR 300</a><a href="menu.html"><b>Toppings</b>from LKR 60</a></div></div>
+<div class="art"><div class="ring"></div><div class="ring r2"></div><img id="heroimg" alt="Strawberry soft serve cone"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
+<svg class="badge" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#f9a21b"/><path id="cp" fill="none" d="M17 60a43 43 0 1 1 86 0a43 43 0 1 1-86 0"/><text><textPath href="#cp" textLength="265">Creamy • Cold • Fresh • Sweet •</textPath></text><circle cx="60" cy="60" r="17" fill="#ff5d8f"/></svg></div></header>
+<div class="marquee" aria-hidden="true"><div id="tape"></div></div><div class="marquee m2" aria-hidden="true"><div id="tape2"></div></div>
 <section id="flavours"><h2>Pick a flavour</h2><div id="cards"></div></section>
+<section id="stack"><div><h2>Stack it.<br>Lick it.</h2><ol id="steps"><li>Crunchy waffle cone</li><li>Creamy swirl</li><li>Warm sauce drip</li><li>Toppings and a cherry</li></ol></div><div class="pin"><img id="layer" alt="An ice cream being built step by step"></div></section>
 <section id="builder"><h2>Build it in 3D</h2><div class="view"><div id="stage" aria-label="Preview of your ice cream. Drag to rotate."></div><p class="hint" id="hint">Drag to turn it</p></div><div class="controls">
 <div id="picks"></div><p class="price" aria-live="polite">LKR <span id="price"></span></p>
 <div class="row"><button class="alt" id="undo">Undo</button><button class="alt" id="reset">Reset</button></div></div></section>
 <section id="surprise"><h2>Can't decide?</h2><div class="pointer">▼</div><div id="wheel"></div><button id="spin">Surprise Me</button></section>
 <section><h2>Name it and share it</h2><label for="name">Name your creation</label><input id="name" maxlength="24" placeholder="Pink Monsoon"><button id="share">Download share card</button></section>
-<section><h2>Order (pretend)</h2><button id="order">Place order</button><p id="code" role="status">No payment is taken.</p></section>
-<section id="shop"><h2>Shop Screen</h2><ul id="orders"><li>No orders yet. Place one above.</li></ul></section>
+<section class="band"><h2>Brain freeze? Worth it.</h2><button id="order">Place order</button><p id="code" role="status">No payment is taken.</p></section>
+<aside id="drawer"><h2>Your order</h2><ul id="orders"><li>Nothing yet. Build one and place your order.</li></ul><button class="btn ghost" id="close">Close</button></aside>
 </main><footer>Softy &amp; Co. Concept site with sample prices.</footer>
 <script src="three.min.js"></script><script src="prices.js"></script><script src="app.js"></script><script src="fx.js"></script></body></html>
