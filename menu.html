@@ -1,10 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Swirl Lab | Build Your Own Soft Serve in Colombo</title>
-<meta name="description" content="Swirl Lab menu and sample prices in LKR: soft serve flavours, sauces and toppings in Colombo.">
+<title>Softy &amp; Co | Build Your Own Soft Serve in Colombo</title>
+<meta name="description" content="Softy &amp; Co menu and sample prices in LKR: soft serve flavours, sauces and toppings in Colombo.">
 <meta name="keywords" content="soft serve Colombo, ice cream shop Sri Lanka, build your own ice cream, custom sundae, dessert Colombo, ice cream near me, party dessert booking">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html"><b>Swirl Lab</b></a><a href="index.html#builder">Build</a><a href="menu.html">Menu</a><a href="visit.html">Visit</a></nav><main>
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html"><img src="logo.jpg" alt="Softy &amp; Co" width="60" height="60"></a><a href="index.html#builder">Build</a><a href="menu.html">Menu</a><a href="visit.html">Visit</a></nav><main>
 <section><h1>Menu</h1><div id="menu"></div></section>
-</main><footer>Concept demo. Swirl Lab is a placeholder brand.</footer>
+</main><footer>Softy &amp; Co. Concept site with sample prices.</footer>
 <script src="prices.js"></script><script>
 document.getElementById('menu').innerHTML=Object.entries(MENU).map(([k,g])=>`<h2>${k[0].toUpperCase()+k.slice(1)}</h2><ul>${Object.values(g).map(i=>`<li>${i.n}<b>LKR ${i.p}</b></li>`).join('')}</ul>`).join('')</script></body></html>

@@ -1,6 +1,6 @@
-const $=id=>document.getElementById(id), start=()=>({vessel:'cone',flavour:'vanilla',sauce:'none',topping:[]});
+const $=id=>document.getElementById(id), start=()=>({vessel:'cone',style:'swirl',flavour:'vanilla',sauce:'none',topping:[]});
 let S=start(), past=[], orders=[], seq=100, draw;
-const price=()=>MENU.vessel[S.vessel].p+MENU.flavour[S.flavour].p+MENU.sauce[S.sauce].p+S.topping.reduce((a,k)=>a+MENU.topping[k].p,0);
+const price=()=>MENU.vessel[S.vessel].p+MENU.style[S.style].p+MENU.flavour[S.flavour].p+MENU.sauce[S.sauce].p+S.topping.reduce((a,k)=>a+MENU.topping[k].p,0);
 const set=next=>{past.push(JSON.stringify(S));S=next;render()};
 // seeded random keeps toppings still between redraws
 const rnd=i=>{const x=Math.sin(i*91.7)*43758.5;return x-Math.floor(x)};
@@ -16,6 +16,18 @@ function init3D(){
  const rim=new T.DirectionalLight(0xffd6e4,.45);rim.position.set(4,2,-3);scene.add(rim);
  const g=new T.Group();scene.add(g);
  const col=c=>new T.Color(c).convertSRGBToLinear();
+ const env=new T.Scene();env.background=new T.Color(0x8a6f60);
+ [[0,6,2,0xffffff],[-6,1,3,0xfff0d0],[6,2,-2,0xffc0d4]].forEach(([x,y,z,c])=>{const m=new T.Mesh(new T.SphereGeometry(2,16,12),new T.MeshBasicMaterial({color:c}));m.position.set(x,y,z);env.add(m)});
+ scene.environment=new T.PMREMGenerator(r).fromScene(env,.04).texture;sun.intensity=.85;
+ // flavour colour plus specks, painted per vertex, with a soft creamy unevenness
+ function paint(geo,f){const p=geo.attributes.position,a=col(f.c),b=col(f.s||f.c),out=[];
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),h=rnd(Math.floor(x*24)*7+Math.floor(y*24)*13+Math.floor(z*24)*31),c=f.s&&h>.9?b:a,l=1+.06*Math.sin(x*7+y*5)*Math.sin(z*6-y*4);out.push(c.r*l,c.g*l,c.b*l)}
+  geo.setAttribute('color',new T.Float32BufferAttribute(out,3));return geo}
+ function ball(rad,seed){const q=new T.SphereGeometry(rad,128,96),p=q.attributes.position,v=new T.Vector3();
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();const n=Math.sin(v.x*9+seed)*Math.sin(v.y*11)*Math.sin(v.z*8+seed)*.05+Math.sin(v.x*23+v.z*19)*Math.sin(v.y*27+seed)*.022,
+   foot=Math.exp(-Math.pow((v.y+.42)*7,2))*(.11+.05*Math.sin(Math.atan2(v.z,v.x)*13+seed)),d=rad*(1+n+foot);
+   v.multiplyScalar(d);if(v.y<-.55*rad)v.y=-.55*rad+(v.y+.55*rad)*.3;p.setXYZ(i,v.x,v.y,v.z)}
+  q.computeVertexNormals();return q}
  const mat=(c,rough=.5,o={})=>new T.MeshStandardMaterial({color:col(c),roughness:rough,side:T.DoubleSide,...o});
  const gloss=(c)=>new T.MeshPhysicalMaterial({color:col(c),roughness:.18,clearcoat:1,clearcoatRoughness:.1,side:T.DoubleSide});
  // soft-serve rope: star-nozzle ridges coiled and tapering to a curled tip
@@ -38,27 +50,37 @@ function init3D(){
  const lathe=(pts,m)=>add(new T.LatheGeometry(pts.map(p=>new T.Vector2(...p)),64),m);
  const ring=(rad,tube,y,m)=>{add(new T.TorusGeometry(rad,tube,12,64),m,0,y).rotation.x=Math.PI/2};
  draw=()=>{g.children.slice().forEach(o=>{g.remove(o);o.geometry.dispose();o.material.dispose()});
-  if(S.vessel=='cone'){const w=()=>new T.MeshStandardMaterial({map,bumpMap,bumpScale:.05,roughness:.62,side:T.DoubleSide});
+  if(S.vessel!='cup'){const w=()=>new T.MeshStandardMaterial({color:col(S.vessel=='choco'?'#8a5a44':'#ffffff'),map,bumpMap,bumpScale:.05,roughness:.62,side:T.DoubleSide});
    lathe([[.02,-2.5],[.09,-2.4],[.98,.05]],w());lathe([[.93,-.14],[1.04,-.1],[1.09,.2],[1.02,.22]],w());ring(1.05,.035,.21,mat('#c8843a',.6))}
   else{const c=MENU.vessel.cup.c;lathe([[0,-1.35],[.82,-1.35],[1.18,.15]],mat(c,.55));ring(1.19,.055,.16,mat('#fffaf2',.4));lathe([[.93,-.85],[1.05,-.35]],mat('#fffaf2',.6)).scale.set(1.006,1,1.006)}
-  const fm=new T.MeshPhysicalMaterial({color:col(MENU.flavour[S.flavour].c),roughness:.42,clearcoat:.35,clearcoatRoughness:.45,side:T.DoubleSide});
-  add(surf((u,v)=>P(u,v*Math.PI*2),340,64),fm);add(new T.ConeGeometry(.72,1.6,40),fm,0,.85);
+  const f=MENU.flavour[S.flavour], fm=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.4,clearcoat:.3,clearcoatRoughness:.5,side:T.DoubleSide,envMapIntensity:.6});
+  const n=S.style=='three'?3:S.style=='two'?2:0, balls=[[.55,.94],[1.5,.8],[2.3,.68]].slice(0,n), last=balls[n-1];
+  g.scale.setScalar(n==3?.87:1);g.position.y=n==3?-.2:0;
+  if(n){balls.forEach(([y,rad],i)=>add(paint(ball(rad,i*3),f),fm,0,y));
+   if(S.sauce!='none'){const m=gloss(MENU.sauce[S.sauce].c),[y,rad]=last;
+    add(surf((u,v)=>{const th=v*Math.PI*2,edge=.85+.2*Math.sin(th*5)+.45*Math.pow(Math.abs(Math.sin(th*3.5)),12),ph=.01+u*edge,R=rad*1.085+.012*Math.sin(u*Math.PI);
+     return new T.Vector3(R*Math.sin(ph)*Math.cos(th),y+R*Math.cos(ph),R*Math.sin(ph)*Math.sin(th))},40,160),m)}}
+  else{add(paint(surf((u,v)=>P(u,v*Math.PI*2),340,96),f),fm);add(paint(new T.ConeGeometry(.72,1.6,48,24),f),fm,0,.85);
   if(S.sauce!='none'){const m=()=>gloss(MENU.sauce[S.sauce].c);
    add(surf((u,v)=>{const t=.45+u*.55,low=.35-.65*Math.pow(Math.abs(Math.sin(t*31)),6);return P(t,low+v*(2.3-low),1.035)},220,20),m());
    for(let i=0;i<7;i++){const t=.45+i*.07,pts=[.5,.1,-.25,-.55].map(a=>P(t,a,1.04));
-    add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),14,.035,8),m());const e=pts[3];add(new T.SphereGeometry(.052,12,10),m(),e.x,e.y,e.z).scale.y=1.35}}
+    add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),14,.035,8),m());const e=pts[3];add(new T.SphereGeometry(.052,12,10),m(),e.x,e.y,e.z).scale.y=1.35}}}
+  const spot=(t,a,s)=>{if(!n)return P(t,a,s);const [y,rad]=last,th=t*47+a*3,ph=.15+t*.95,R=rad*(s+.04);return new T.Vector3(R*Math.sin(ph)*Math.cos(th),y+R*Math.cos(ph),R*Math.sin(ph)*Math.sin(th))};
   S.topping.forEach((k,n)=>{const c=MENU.topping[k].c;
-   if(k=='cherry'){const top=P(1,0);add(new T.SphereGeometry(.2,32,24),gloss(c),top.x-.08,top.y+.1,0).scale.y=.92;
+   if(k=='cherry'){const top=n?new T.Vector3(.08,last[0]+last[1]*1.04,0):P(1,0);add(new T.SphereGeometry(.2,32,24),gloss(c),top.x-.08,top.y+.1,0).scale.y=.92;
     add(new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(top.x-.08,top.y+.26,0),new T.Vector3(top.x-.05,top.y+.55,0),new T.Vector3(top.x+.22,top.y+.62,0)),16,.014,6),mat('#4c6b22',.6));return}
-   const geo={sprinkles:()=>new T.CylinderGeometry(.022,.022,.14,8),chips:()=>new T.ConeGeometry(.075,.09,10),cashew:()=>new T.TorusGeometry(.065,.038,8,10,3.6),berries:()=>new T.CylinderGeometry(.11,.11,.05,3,1),mallow:()=>new T.CylinderGeometry(.08,.08,.11,16)}[k];
-   const count=k=='sprinkles'?80:k=='berries'||k=='mallow'?15:32;
+   if(k=='wafer'){[-.32,.38].forEach(z=>{const y=n?last[0]+last[1]*.9:1.55;add(new T.CylinderGeometry(.075,.075,1.15,20),mat(c,.6),z,y+.2,-.2).rotation.z=-z*1.1});return}
+   const geo={oreo:()=>new T.DodecahedronGeometry(.075),gummy:()=>new T.SphereGeometry(.085,14,10),blueberry:()=>new T.SphereGeometry(.09,16,12),pista:()=>new T.DodecahedronGeometry(.055),coconut:()=>new T.BoxGeometry(.13,.012,.045),sprinkles:()=>new T.CylinderGeometry(.022,.022,.14,8),chips:()=>new T.ConeGeometry(.075,.09,10),cashew:()=>new T.TorusGeometry(.065,.038,8,10,3.6),berries:()=>new T.CylinderGeometry(.11,.11,.05,3,1),mallow:()=>new T.CylinderGeometry(.08,.08,.11,16)}[k];
+   const count=k=='sprinkles'?80:['berries','mallow','gummy','blueberry'].includes(k)?15:32;
    for(let i=0;i<count;i++){const s=i+n*101,t=.04+.84*(i+rnd(s))/count,a=.55+rnd(s+1)*1.1;
-    const o=add(geo(),k=='berries'?gloss(c):mat(k=='sprinkles'?['#ff3f7f','#2fbf8f','#ffc93c','#4a8fe7','#ffffff'][i%5]:c,.45),0,0,0);
-    o.position.copy(P(t,a,S.sauce=='none'?1.05:1.11));o.rotation.set(rnd(s+2)*6,rnd(s+3)*6,rnd(s+4)*6)}});
+    const o=add(geo(),(()=>{const cc=k=='sprinkles'||k=='gummy'?['#ff3f7f','#2fbf8f','#ffc93c','#4a8fe7','#ff8a2a'][i%5]:c;return k=='berries'||k=='gummy'||k=='blueberry'?gloss(cc):mat(cc,.45)})(),0,0,0);
+    o.position.copy(spot(t,a,S.sauce=='none'?1.05:1.11));o.rotation.set(rnd(s+2)*6,rnd(s+3)*6,rnd(s+4)*6)}});
   r.render(scene,cam)};
  // hero picture is rendered from the same model
- const mine=S;S={vessel:'cone',flavour:'vanilla',sauce:'choc',topping:['sprinkles','cherry']};draw();$('heroimg').src=r.domElement.toDataURL();S=mine;
- let x=null;const st=r.domElement;st.onpointerdown=e=>{x=e.clientX;st.setPointerCapture(e.pointerId)};st.onpointerup=st.onpointercancel=()=>x=null;
+ const mine=S;S={vessel:'cone',style:'swirl',flavour:'strawberry',sauce:'choc',topping:['sprinkles','cherry']};draw();$('heroimg').src=r.domElement.toDataURL();S=mine;
+ let x=null;const st=r.domElement,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const build=draw;let t0=0;draw=()=>{build();t0=performance.now()};
+ if(!calm)(function loop(now){const k=Math.min(1,(now-t0)/600),base=S.style=='three'?.87:1;g.scale.setScalar(base*(1-.18*Math.pow(1-k,2)*Math.cos(k*9)));if(x===null)g.rotation.y+=.004;r.render(scene,cam);requestAnimationFrame(loop)})(0);st.onpointerdown=e=>{x=e.clientX;st.setPointerCapture(e.pointerId)};st.onpointerup=st.onpointercancel=()=>x=null;
  st.onpointermove=e=>{if(x===null)return;g.rotation.y+=(e.clientX-x)*.012;x=e.clientX;r.render(scene,cam)};
 }
 // 2D drawing: used if 3D fails
@@ -68,27 +90,27 @@ function draw2D(c){const x=c.getContext('2d');x.clearRect(0,0,360,390);const f=(
  S.topping.forEach((k,n)=>{for(let i=0;i<(k=='cherry'?1:16);i++){x.fillStyle=MENU.topping[k].c;x.beginPath();x.arc(k=='cherry'?180:115+rnd(i+n*31)*130,k=='cherry'?70:110+rnd(i+n*57)*110,k=='cherry'?16:6,0,7);x.fill()}})}
 
 function render(){
- $('picks').innerHTML=Object.entries(MENU).map(([g,items])=>`<fieldset><legend>${{vessel:'1. Cup or cone',flavour:'2. Flavour',sauce:'3. Sauce',topping:'4. Toppings ('+S.topping.length+' of 4)'}[g]}</legend>${Object.entries(items).map(([k,i])=>{const on=g=='topping'?S.topping.includes(k):S[g]==k;return`<button class="chip" data-g="${g}" data-k="${k}" aria-pressed="${on}" ${g=='topping'&&!on&&S.topping.length>3?'disabled':''}>${i.n}</button>`}).join('')}</fieldset>`).join('');
+ $('picks').innerHTML=Object.entries(MENU).map(([g,items])=>`<fieldset><legend>${{vessel:'Cup or cone',style:'Swirl or scoops',flavour:'Flavour',sauce:'Sauce',topping:'Toppings ('+S.topping.length+' of 5)'}[g]}</legend>${Object.entries(items).map(([k,i])=>{const on=g=='topping'?S.topping.includes(k):S[g]==k;return`<button class="chip" data-g="${g}" data-k="${k}" aria-pressed="${on}" ${g=='topping'&&!on&&S.topping.length>4?'disabled':''}><i style="background:${i.c}"></i>${i.n}</button>`}).join('')}</fieldset>`).join('');
  $('price').textContent=price();$('undo').disabled=!past.length;draw()}
 $('picks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{g,k}=b.dataset,n={...S};
- if(g=='topping')n.topping=S.topping.includes(k)?S.topping.filter(t=>t!=k):[...S.topping,k].slice(0,4);else if(S[g]==k)return;else n[g]=k;set(n)};
+ if(g=='topping')n.topping=S.topping.includes(k)?S.topping.filter(t=>t!=k):[...S.topping,k].slice(0,5);else if(S[g]==k)return;else n[g]=k;set(n)};
 $('undo').onclick=()=>{if(past.length){S=JSON.parse(past.pop());render()}};
 $('reset').onclick=()=>set(start());
 let turn=0;
 $('spin').onclick=()=>{const any=o=>{const k=Object.keys(o);return k[Math.random()*k.length|0]};
  turn+=1440+Math.random()*360;$('wheel').style.transform=`rotate(${turn}deg)`;$('spin').disabled=true;
- setTimeout(()=>{set({vessel:any(MENU.vessel),flavour:any(MENU.flavour),sauce:any(MENU.sauce),topping:Object.keys(MENU.topping).sort(()=>Math.random()-.5).slice(0,1+Math.random()*4|0)});$('spin').disabled=false;$('builder').scrollIntoView()},2300)};
-const title=()=>$('name').value.trim()||'My Swirl';
+ setTimeout(()=>{set({vessel:any(MENU.vessel),style:any(MENU.style),flavour:any(MENU.flavour),sauce:any(MENU.sauce),topping:Object.keys(MENU.topping).sort(()=>Math.random()-.5).slice(0,1+Math.random()*4|0)});$('spin').disabled=false;$('builder').scrollIntoView()},2300)};
+const title=()=>$('name').value.trim()||'My Softy';
 $('share').onclick=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
- x.fillStyle='#ffd3de';x.fillRect(0,0,1080,1350);x.drawImage($('stage').querySelector('canvas'),90,170,900,900*$('stage').querySelector('canvas').height/$('stage').querySelector('canvas').width);
+ x.fillStyle='#f9a21b';x.fillRect(0,0,1080,1350);x.drawImage($('stage').querySelector('canvas'),90,170,900,900*$('stage').querySelector('canvas').height/$('stage').querySelector('canvas').width);
  x.fillStyle='#43241a';x.textAlign='center';x.font='700 80px Fredoka,sans-serif';x.fillText(title(),540,140,980);
  x.font='40px Fredoka,sans-serif';x.fillText([MENU.flavour[S.flavour].n,...S.topping.map(k=>MENU.topping[k].n)].join(', '),540,1210,1000);
- x.fillText('Swirl Lab, Colombo | LKR '+price(),540,1290);
- const a=document.createElement('a');a.download='swirl-lab-card.png';a.href=c.toDataURL();a.click()};
+ x.fillText('Softy & Co | LKR '+price(),540,1290);
+ const a=document.createElement('a');a.download='softy-card.png';a.href=c.toDataURL();a.click()};
 const STEPS=['New','Preparing','Ready'];
 function shop(){$('orders').replaceChildren(...orders.map(o=>{const li=document.createElement('li'),s=document.createElement('span');s.textContent=`${o.code}: ${o.name}, LKR ${o.total}. ${o.detail}`;li.append(s);
  STEPS.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.className='chip';b.setAttribute('aria-pressed',o.step==i);b.onclick=()=>{o.step=i;shop()};li.append(b)});return li}))}
-$('order').onclick=()=>{const o={code:'SL-'+ ++seq,name:title(),total:price(),step:0,detail:[MENU.vessel[S.vessel].n,MENU.flavour[S.flavour].n,'sauce: '+MENU.sauce[S.sauce].n,...S.topping.map(k=>MENU.topping[k].n)].join(', ')};
- orders.unshift(o);$('code').textContent='Your pickup code is '+o.code;shop()};
+$('order').onclick=()=>{const o={code:'SC-'+ ++seq,name:title(),total:price(),step:0,detail:[MENU.vessel[S.vessel].n,MENU.style[S.style].n,MENU.flavour[S.flavour].n,'sauce: '+MENU.sauce[S.sauce].n,...S.topping.map(k=>MENU.topping[k].n)].join(', ')};
+ orders.unshift(o);party(innerWidth/2,innerHeight/2,120);$('code').textContent='Your pickup code is '+o.code;shop()};
 try{if(!window.THREE)throw 0;init3D()}catch(e){const c=document.createElement('canvas');c.width=360;c.height=390;$('stage').replaceChildren(c);draw=()=>draw2D(c);$('hint').textContent='3D could not start here, so this is a simple drawing.';$('heroimg').remove()}
 render();
