@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swirl Lab | Build Your Own Soft Serve in Colombo</title>
+<meta name="description" content="Build your own soft serve in Colombo: pick a cone or cup, flavour, sauce and toppings, and see it in 3D.">
+<meta name="keywords" content="soft serve Colombo, ice cream shop Sri Lanka, build your own ice cream, custom sundae, dessert Colombo, ice cream near me, party dessert booking">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html"><b>Swirl Lab</b></a><a href="index.html#builder">Build</a><a href="menu.html">Menu</a><a href="visit.html">Visit</a></nav><main>
+<header class="hero"><svg viewBox="0 0 120 150" aria-hidden="true"><path fill="#d99a4e" d="M32 88h56L60 148z"/><g fill="#f49ab0" stroke="#c94f74" stroke-width="2"><ellipse cx="60" cy="80" rx="38" ry="14"/><ellipse cx="60" cy="61" rx="30" ry="13"/><ellipse cx="60" cy="43" rx="22" ry="12"/><path d="M45 36Q50 20 70 6Q62 22 76 34Q60 44 45 36z"/></g></svg>
+<h1>Build Your Own Swirl</h1><p>Soft serve in Colombo, made the way you like it.</p><a class="btn" href="#builder">Start building</a></header>
+<section id="builder"><h2>Your swirl, in 3D</h2><div id="stage" aria-label="Preview of your ice cream. Drag to rotate."></div><p class="hint">Drag to turn it</p>
+<div id="picks"></div><p class="price" aria-live="polite">LKR <span id="price"></span></p>
+<div class="row"><button class="alt" id="undo">Undo</button><button class="alt" id="reset">Reset</button></div></section>
+<section id="surprise"><h2>Can't decide?</h2><div class="pointer">▼</div><div id="wheel"></div><button id="spin">Surprise Me</button></section>
+<section><h2>Name it and share it</h2><label for="name">Name your creation</label><input id="name" maxlength="24" placeholder="Pink Monsoon"><button id="share">Download share card</button></section>
+<section><h2>Order (pretend)</h2><button id="order">Place order</button><p id="code" role="status">No payment is taken.</p></section>
+<section id="shop"><h2>Shop Screen</h2><ul id="orders"><li>No orders yet. Place one above.</li></ul></section>
+</main><footer>Concept demo. Swirl Lab is a placeholder brand.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="prices.js"></script><script src="app.js"></script></body></html>
